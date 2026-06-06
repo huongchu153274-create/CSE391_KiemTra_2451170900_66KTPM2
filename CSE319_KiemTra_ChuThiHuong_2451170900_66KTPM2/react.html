@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tasks List với ReactJS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background-color: #f4f7fc; font-family: 'Segoe UI', sans-serif; }
+        .task-card { background: #fff; border-radius: 15px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .task-item { background: #fff; border-radius: 20px; border: 1px solid #eef2f6; padding: 15px 20px; margin-bottom: 15px; }
+        .btn-purple { background-color: #6f42c1; color: white; border-radius: 10px; }
+        .priority-High { color: #dc3545; font-weight: bold; }
+        .priority-Medium { color: #ffc107; font-weight: bold; }
+        .priority-Low { color: #198754; font-weight: bold; }
+        .circle-todo { width: 20px; height: 20px; border: 2px solid #ccc; border-radius: 50%; display: inline-block; }
+        .circle-done { width: 20px; height: 20px; border: 2px solid #6f42c1; border-radius: 50%; display: inline-block; }
+        .circle-progress { width: 20px; height: 20px; border: 2px solid #6f42c1; border-left-color: transparent; border-radius: 50%; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function App() {
+        // Khởi tạo state danh sách công việc và trạng thái đóng mở form
+        const [tasks, setTasks] = useState([]);
+        const [showForm, setShowForm] = useState(false);
+        const [taskName, setTaskName] = useState('');
+        const [priority, setPriority] = useState('High');
+        const [error, setError] = useState('');
+
+        // Giả lập useEffect truy vấn từ file dữ liệu data.json khi ứng dụng khởi chạy
+        useEffect(() => {
+            const initialData = [
+                { "id": 1, "task": "Go to gym", "priority": "High", "status": "To Do" },
+                { "id": 2, "task": "Read a book", "priority": "Low", "status": "Done" },
+                { "id": 3, "task": "Go to market", "priority": "Medium", "status": "In Progress" },
+                { "id": 4, "task": "Học bài Triết học Mác Lê-nin", "priority": "High", "status": "To Do" },
+                { "id": 5, "task": "Làm bài tập lớn WinForms", "priority": "Medium", "status": "In Progress" }
+            ];
+            setTasks(initialData);
+        }, []);
+
+        // Xử lý thêm mới dữ liệu động
+        const handleSubmit = (e) => {
+            e.preventDefault();
+            
+            if (taskName.trim() === '') {
+                setError('Tên Task không được bỏ trống!');
+                return;
+            }
+            if (taskName.length > 100) {
+                setError('Tên Task không quá 100 kí tự!');
+                return;
+            }
+
+            setError('');
+            const newTask = {
+                id: tasks.length + 1,
+                task: taskName,
+                priority: priority,
+                status: 'To Do'
+            };
+
+            setTasks([...tasks, newTask]); // Cập nhật danh sách động
+            setTaskName('');
+            setShowForm(false);
+        };
+
+        return (
+            <div class="container my-5" style={{maxWidth: '800px'}}>
+                <div class="task-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold m-0">Task List</h2>
+                        <button class="btn btn-purple px-4 py-2 fw-semibold" onClick={() => setShowForm(!showForm)}>+ Add Task</button>
+                    </div>
+
+                    <div>
+                        {tasks.map(item => (
+                            <div key={item.id} class="task-item d-flex align-items-center justify-content-between">
+                                <div style={{flex: 2}}>
+                                    <div class="text-muted small">Task</div>
+                                    <div class="fw-semibold text-dark">{item.task}</div>
+                                </div>
+                                <div style={{flex: 1}}>
+                                    <div class="text-muted small">Priority</div>
+                                    <div class={`priority-${item.priority}`}>{item.priority}</div>
+                                </div>
+                                <div style={{flex: 1}}>
+                                    <span class="badge bg-light text-dark px-3 py-2 rounded-3 border">{item.status}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class={item.status === 'Done' ? 'circle-done' : item.status === 'In Progress' ? 'circle-progress' : 'circle-todo'}></span>
+                                    <span style={{cursor:'pointer'}}>✏️</span>
+                                    <span style={{cursor:'pointer', color: '#dc3545'}}>🗑️</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {showForm && (
+                    <div class="task-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold m-0">Add Task</h5>
+                            <button type="button" class="btn-close" onClick={() => setShowForm(false)}></button>
+                        </div>
+                        <form onSubmit={handleSubmit}>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Task</label>
+                                <input 
+                                    type="text" 
+                                    class={`form-control ${error ? 'is-invalid' : ''}`}
+                                    placeholder="Type your task here..."
+                                    value={taskName}
+                                    onChange={(e) => setTaskName(e.target.value)}
+                                />
+                                {error && <div class="text-danger small mt-1">{error}</div>}
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted small fw-bold d-block">Priority</label>
+                                <div class="btn-group">
+                                    {['High', 'Medium', 'Low'].map(prio => (
+                                        <button 
+                                            key={prio}
+                                            type="button" 
+                                            class={`btn ${priority === prio ? 'btn-dark' : 'btn-outline-secondary'} px-4`}
+                                            onClick={() => setPriority(prio)}
+                                        >
+                                            {prio}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-secondary px-4 py-2">Add</button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+</script>
+</body>
+</html>
